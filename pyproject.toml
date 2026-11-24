@@ -3,5 +3,6 @@ name = "quickpizza-load-tests"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "faker>=40.63.0",
     "locust>=2.47.0",
 ]
