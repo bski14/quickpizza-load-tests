@@ -6,3 +6,9 @@ dependencies = [
     "faker>=40.63.0",
     "locust>=2.47.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]

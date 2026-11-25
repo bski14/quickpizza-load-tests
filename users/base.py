@@ -1,8 +1,9 @@
-import uuid
 from http import HTTPStatus
-from api.endpoints import Endpoints
+
 from faker import Faker
 from locust import HttpUser, between
+
+from api.endpoints import Endpoints
 
 fake = Faker()
 

@@ -1,0 +1,20 @@
+[
+    {
+        "mustBeVegetarian": true
+    },
+    {
+        "mustBeVegetarian": false
+    },
+    {
+        "mustBeVegetarian": true,
+        "maxNumberOfToppings": 4
+    },
+    {
+        "minNumberOfToppings": 2,
+        "maxNumberOfToppings": 5
+    },
+    {
+        "maxCaloriesPerSlice": 500
+    },
+    {}
+]
