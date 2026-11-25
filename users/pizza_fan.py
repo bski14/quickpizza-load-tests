@@ -5,6 +5,7 @@ from locust import task
 
 from api.endpoints import Endpoints
 from lib.checks import expect_status
+from lib.data import random_restrictions
 from users.base import QuickPizzaUser
 
 
@@ -17,17 +18,21 @@ class PizzaFan(QuickPizzaUser):
 
     @task(5)
     def get_pizza(self):
+        restrictions = random_restrictions()
         with self.client.post(
             Endpoints.PIZZA,
-            json={"mustBeVegetarian": random.choice([True, False])},
+            json=restrictions,
             catch_response=True,
         ) as resp:
             if not expect_status(resp, HTTPStatus.OK):
                 return
-            if "pizza" not in resp.json():
+            body = resp.json()
+            if "pizza" not in body:
                 resp.failure("response has no pizza")
-                return
-            self.last_pizza_id = resp.json()["pizza"]["id"]
+            elif restrictions.get("mustBeVegetarian") and not body["vegetarian"]:
+                resp.failure("asked for a vegetarian pizza, got a meat one")
+            else:
+                self.last_pizza_id = resp.json()["pizza"]["id"]
 
     @task(2)
     def rate_pizza(self):
