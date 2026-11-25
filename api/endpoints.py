@@ -9,3 +9,4 @@ class Endpoints(StrEnum):
     PIZZA = "/api/pizza"
     RATINGS = "/api/ratings"
     HEALTH = "/ready"
+    ADJECTIVES = "/api/adjectives"
