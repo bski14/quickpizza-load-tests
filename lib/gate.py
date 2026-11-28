@@ -17,7 +17,7 @@ def add_limit_arguments(parser):
 @events.quitting.add_listener
 def apply_limits(environment, **_kwargs):
     options = environment.parsed_options
-    limits = Limits(options.max_failure_ration, options.max_p95_ms)
+    limits = Limits(options.max_failure_ratio, options.max_p95_ms)
     total = environment.stats.total
     problems = evaluate(
         limits,
