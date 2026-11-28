@@ -6,7 +6,7 @@ from lib.stages import stage_for
 class StepShape(LoadTestShape):
     """Add 40 users every 30 seconds"""
 
-    stages = (
+    stages = tuple(
         {"duration": 30 * step, "users": 40 * step, "spawn_rate": 40}
         for step in range(1, 8)
     )
