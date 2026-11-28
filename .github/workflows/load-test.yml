@@ -3,8 +3,15 @@ name: load-test
 on:
   pull_request:
   workflow_dispatch:
-  #schedule:
-   # - cron: "0 3 * * 1" # weekly, Monday 03:00 UTC
+  # schedule:
+  #   - cron: "0 3 * * 1" # weekly, Monday 03:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
@@ -12,10 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-    
 
   smoke:
     needs: checks
@@ -23,15 +31,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
       - run: uv sync --frozen
+
       - name: Start QuickPizza and its database
         run: |
           docker compose -f target/compose.yaml up -d
-          for i in $(seq 1 30); do curl -sf http://localhost:3333/ready && break; sleep 2; done
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3333/ready && exit 0
+            sleep 2
+          done
+          echo "QuickPizza did not become ready"
+          docker compose -f target/compose.yaml logs
+          exit 1
+
       - name: Smoke test (fails the job if the limits are broken)
-        run: uv run locust --config configs/smoke.conf
+        run: |
+          mkdir -p reports
+          uv run locust --config configs/smoke.conf
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose -f target/compose.yaml logs
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: locust-report
           path: reports/
+          if-no-files-found: warn
