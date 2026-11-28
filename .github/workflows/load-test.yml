@@ -1,0 +1,37 @@
+name: load-test
+
+on:
+  pull_request:
+  workflow_dispatch:
+  #schedule:
+   # - cron: "0 3 * * 1" # weekly, Monday 03:00 UTC
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+    
+
+  smoke:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Start QuickPizza and its database
+        run: |
+          docker compose -f target/compose.yaml up -d
+          for i in $(seq 1 30); do curl -sf http://localhost:3333/ready && break; sleep 2; done
+      - name: Smoke test (fails the job if the limits are broken)
+        run: uv run locust --config configs/smoke.conf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: locust-report
+          path: reports/

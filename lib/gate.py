@@ -33,4 +33,3 @@ def apply_limits(environment, **_kwargs):
     else:
         log.info("All limits respected")
         environment.process_exit_code = 0
-        

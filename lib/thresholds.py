@@ -7,7 +7,7 @@ class Limits:
     max_p95_ms: float
 
 
-def evaluate(limits:Limits, total_requests:int, total_failures:int, p95_ms:float):
+def evaluate(limits: Limits, total_requests: int, total_failures: int, p95_ms: float):
     """Compare a result with the limits. Return a list of problems; empty means pass"""
     problems = []
     if total_requests == 0:
